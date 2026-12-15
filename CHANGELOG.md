@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1
+- Neu: Diagnose-Sensor "Bluetooth-Adapter (stärkster)" mit Attribut `adapter_signal` (alle Adapter/Proxys, die das Gerät sehen, mit RSSI).
+
 ## 0.6.0
 - Neu: Taste "Override aufheben" (Override-Modus 705 = None). AllOff/Manual werden bewusst nicht angeboten.
 

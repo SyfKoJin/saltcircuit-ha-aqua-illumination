@@ -53,6 +53,9 @@
       },
       "clock_offset": {
         "name": "Pump clock (offset)"
+      },
+      "scanner": {
+        "name": "Bluetooth adapter (strongest)"
       }
     },
     "switch": {

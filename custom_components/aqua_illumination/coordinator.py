@@ -117,9 +117,20 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         data = decode.parse_status(values, bool(self.identity and self.identity["flow_trusted"]))
         info = bluetooth.async_last_service_info(self.hass, self.address, connectable=True)
         data["rssi"] = info.rssi if info else None
+        data["scanners"] = self._scanner_rssi()
+        data["best_scanner"] = next(iter(data["scanners"]), None)
         data["paused"] = False
         data["schedule"] = self.schedule
         return data
+
+    def _scanner_rssi(self) -> dict[str, int]:
+        """Alle Adapter/Proxys, die das Geraet gerade sehen, mit Signal (staerkster zuerst)."""
+        try:
+            found = bluetooth.async_scanner_devices_by_address(self.hass, self.address, connectable=True)
+        except Exception:  # aeltere HA-Version o. ae.: Diagnose darf nie das Polling stoeren
+            return {}
+        result = {(d.scanner.name or d.scanner.source): d.advertisement.rssi for d in found}
+        return dict(sorted(result.items(), key=lambda kv: kv[1], reverse=True))
 
     # --- Dump (nur lesen) ---------------------------------------------------------
     async def async_dump(self) -> dict[str, Any]:

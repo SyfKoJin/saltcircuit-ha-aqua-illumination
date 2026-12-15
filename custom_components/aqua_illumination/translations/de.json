@@ -53,6 +53,9 @@
       },
       "clock_offset": {
         "name": "Uhr der Pumpe (Abweichung)"
+      },
+      "scanner": {
+        "name": "Bluetooth-Adapter (stärkster)"
       }
     },
     "switch": {
