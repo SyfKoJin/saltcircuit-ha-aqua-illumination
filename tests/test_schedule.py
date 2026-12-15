@@ -142,3 +142,16 @@ def test_write_schedule_error_status_raises():
         await client.write_schedule(s, [bytes(16)] * 30)
     with pytest.raises(ConnectionError, match="NotPermitted"):
         asyncio.run(go())
+
+
+def test_reverse_limits_and_describe():
+    raw = sch.encode_point(1, {"time": "00:00", "mode": "ConstantSpeed", "speed": -20})
+    assert int.from_bytes(raw[4:6], "little", signed=True) == -200
+    pt = sch.decode_point(raw)
+    assert "rückwärts" in sch.describe(pt)
+    for bad in (-5, -31, -100):
+        with pytest.raises(sch.ScheduleError):
+            sch.encode_point(1, {"time": "00:00", "mode": "ConstantSpeed", "speed": bad})
+    with pytest.raises(sch.ScheduleError):
+        sch.encode_point(1, {"time": "00:00", "mode": "Random", "min_speed": -20, "max_speed": 20, "variance": 500})
+    sch.encode_point(1, {"time": "00:00", "mode": "Random", "min_speed": -30, "max_speed": -10, "variance": 500})

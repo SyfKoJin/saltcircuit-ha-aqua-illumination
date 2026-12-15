@@ -91,15 +91,20 @@ def _pct(value: float) -> str:
     return f"{value:g}"
 
 
+def _dir(*values: float) -> str:
+    return " (rückwärts)" if any(v < 0 for v in values) else ""
+
+
 def describe(point: dict[str, Any]) -> str:
     """Lesbare Kurzform, z. B. '00:00 Random 30-70 % (Varianz 500)'."""
     mode, prm = point["mode"], point["params"]
     if mode == "Random":
-        detail = f"Random {_pct(prm['min_speed'])}-{_pct(prm['max_speed'])} % (Varianz {prm['variance']})"
+        detail = (f"Random {_pct(prm['min_speed'])}-{_pct(prm['max_speed'])} % (Varianz {prm['variance']})"
+                  f"{_dir(prm['min_speed'], prm['max_speed'])}")
     elif mode == "Pulse":
-        detail = f"Pulse {_pct(prm['speed'])} % ({prm['on_time'] / 1000:g} s an, {prm['off_time'] / 1000:g} s aus)"
+        detail = f"Pulse {_pct(prm['speed'])} % ({prm['on_time'] / 1000:g} s an, {prm['off_time'] / 1000:g} s aus){_dir(prm['speed'])}"
     elif "speed" in prm:
-        detail = f"{mode} {_pct(prm['speed'])} %"
+        detail = f"{mode} {_pct(prm['speed'])} %{_dir(prm['speed'])}"
     else:
         detail = mode
     return f"{hhmm(point['minute'])} {detail}"
@@ -131,14 +136,23 @@ def _parse_time(value: Any) -> int:
     return minute
 
 
+# Rueckwaertslauf (negative Leistung, nur AlpacaV1 = Orbit): bewusst begrenzt
+REVERSE_MIN_PCT = 10   # Betrag, wie in der App (10-100 %)
+REVERSE_MAX_PCT = 30   # Sicherheitsgrenze dieser Integration
+
+
 def _speed(point_no: int, name: str, value: Any) -> int:
     try:
         pct = float(value)
     except (TypeError, ValueError) as err:
         raise ScheduleError(f"Block {point_no}: {name} ist keine Zahl") from err
-    if not 0 <= pct <= 100:
-        raise ScheduleError(f"Block {point_no}: {name} {pct:g} % ausserhalb 0-100 %")
-    return round(pct * 10)  # Promille
+    if pct < 0:
+        if not REVERSE_MIN_PCT <= -pct <= REVERSE_MAX_PCT:
+            raise ScheduleError(
+                f"Block {point_no}: {name} {pct:g} % rueckwaerts nur von -{REVERSE_MIN_PCT} bis -{REVERSE_MAX_PCT} % erlaubt")
+    elif not 0 <= pct <= 100:
+        raise ScheduleError(f"Block {point_no}: {name} {pct:g} % ausserhalb 0-100 % (rueckwaerts: negativ)")
+    return round(pct * 10)  # Promille, negativ = rueckwaerts
 
 
 def _seconds_to_ms(point_no: int, name: str, value: Any) -> int:
@@ -165,6 +179,8 @@ def encode_point(point_no: int, spec: dict[str, Any]) -> bytes:
         low, high = _speed(point_no, "min_speed", spec.get("min_speed")), _speed(point_no, "max_speed", spec.get("max_speed"))
         if low > high:
             raise ScheduleError(f"Block {point_no}: min_speed groesser als max_speed")
+        if low < 0 < high or (low < 0 and high == 0) or (high < 0 and low == 0):
+            raise ScheduleError(f"Block {point_no}: Random darf nicht zwischen vorwaerts und rueckwaerts wechseln")
         variance = spec.get("variance", 500)
         if not isinstance(variance, int) or not 0 <= variance <= 1000:
             raise ScheduleError(f"Block {point_no}: variance {variance} ausserhalb 0-1000")

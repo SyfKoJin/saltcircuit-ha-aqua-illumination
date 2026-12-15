@@ -81,6 +81,16 @@
       "feed_duration": {
         "name": "Feed mode duration"
       }
+    },
+    "binary_sensor": {
+      "reverse": {
+        "name": "Reverse"
+      }
+    },
+    "update": {
+      "firmware_update": {
+        "name": "Firmware"
+      }
     }
   },
   "services": {

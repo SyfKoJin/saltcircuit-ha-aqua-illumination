@@ -81,6 +81,16 @@
       "feed_duration": {
         "name": "Futtermodus-Dauer"
       }
+    },
+    "binary_sensor": {
+      "reverse": {
+        "name": "Rückwärts"
+      }
+    },
+    "update": {
+      "firmware_update": {
+        "name": "Firmware"
+      }
     }
   },
   "services": {

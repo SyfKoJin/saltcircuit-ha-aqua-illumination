@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+- Neu: Rückwärtslauf im Zeitplan (`speed` negativ, nur -10 bis -30 %; Random nicht über Null hinweg). Binärsensor "Rückwärts", Zeitplan-Sensor markiert "(rückwärts)".
+- Neu: Update-Entität "Firmware" meldet nur, wenn die Mobius-Cloud eine neuere Pumpen-Firmware kennt (Prüfung alle 12 h, kein Installieren).
+
 ## 0.6.3
 - Neu: Diagnose-Sensor "Modell" (z. B. Orbit 4) mit Attributen Modell-ID, Seriennummer und Bootloader.
 
