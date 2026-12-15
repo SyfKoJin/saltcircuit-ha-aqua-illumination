@@ -33,6 +33,8 @@ SENSORS: tuple[AISensorDescription, ...] = (
                         value_fn=lambda c: c.data.get("flow")),
     AISensorDescription(key="power", translation_key="power", device_class=SensorDeviceClass.POWER,
                         native_unit_of_measurement=UnitOfPower.WATT, state_class=SensorStateClass.MEASUREMENT,
+                        # Nur bei Vectra/NYOS geprüft; die Orbit 4 meldet hier konstant 1 -> standardmäßig aus.
+                        entity_registry_enabled_default=False,
                         value_fn=lambda c: c.data.get("power")),
     AISensorDescription(key="error", translation_key="error", entity_category=EntityCategory.DIAGNOSTIC,
                         icon="mdi:alert-circle-outline", value_fn=lambda c: c.data.get("error")),

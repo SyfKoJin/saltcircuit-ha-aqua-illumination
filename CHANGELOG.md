@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.2.0 – Entwurf, noch nicht committet
+## 0.2.1 – 2026-12-15
+- Leistungsaufnahme (W) ist standardmäßig deaktiviert: Die Orbit 4 meldet dort konstant 1 W (auch bei 30 % und 51 % Pumpenleistung), der Wert ist nur bei Vectra/NYOS belegt
+
+## 0.2.0 – 2026-12-15
 - Sensoren für AquaIllumination-Pumpen (getestet am Orbit 4): Pumpenleistung (%), Durchfluss (l/h, nur wenn die Pumpe einen Flussbereich meldet), Leistungsaufnahme (W), Fehlerstatus, Override-Modus, Firmware, Signalstärke
 - Dauerhafte Bluetooth-Verbindung (Abfrage alle 15 s) mit automatischem Wiederverbinden
 - Schalter „Verbindung halten“ (aus = Verbindung frei für die Mobius-App)

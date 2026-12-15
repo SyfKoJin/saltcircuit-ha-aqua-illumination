@@ -6,7 +6,7 @@ Nicht verbunden mit oder unterstützt von AquaIllumination.
 **Status 0.2.0 (Entwurf):** nur Lesen. Sensoren, kein Schreiben ans Gerät.
 
 ## Entitäten (Orbit 4)
-Pumpenleistung (%), Durchfluss (l/h), Leistungsaufnahme (W), Fehlerstatus, Override-Modus, Firmware, Signalstärke und der Schalter **Verbindung halten**.
+Pumpenleistung (%), Durchfluss (l/h), Leistungsaufnahme (W, standardmäßig aus – bei der Orbit 4 unzuverlässig), Fehlerstatus, Override-Modus, Firmware, Signalstärke und der Schalter **Verbindung halten**.
 
 ## Installation (Marketplace/HACS)
 1. Repo als benutzerdefiniertes Repository (Typ Integration) hinzufügen und herunterladen.
