@@ -46,6 +46,19 @@ class Session:
         return await asyncio.wait_for(self._queue.get(), TIMEOUT)
 
 
+# Zugangsdaten laut Protokollbeschreibung (Thread-Schluessel, PIN, EUI): nie im Dump ausgeben
+REDACTED_ATTRS = {109, 112, 116, 118, 119, 120, 1005, 2100, 2106, 2122, 2128}
+
+
+async def read_attributes(session: Session, attrs: list[tuple[int, int, int]]) -> dict[int, dict[int, bytes]]:
+    """Get-Anfrage; wirft ConnectionError bei Fehlerstatus."""
+    frame = await session.request(lambda m: p.get_request(m, attrs))
+    status = p.status_of(frame)
+    if status != 0:
+        raise ConnectionError(f"Get fehlgeschlagen: {p.STATUS_NAMES.get(status, status)}")
+    return p.parse_get_confirm(frame.data)
+
+
 async def dump_attributes(session: Session) -> dict[str, Any]:
     """Alle unterstuetzten Attribute lesen. Nur Get/List, nie Set."""
     listing: dict[int, list[int]] | None = None
@@ -81,6 +94,8 @@ async def dump_attributes(session: Session) -> dict[str, Any]:
         "time": int(time.time()),
         "notes": notes,
         "supported": {str(a): idx for a, idx in listing.items()},
-        "values": {str(a): {str(i): v.hex() for i, v in sorted(e.items())} for a, e in sorted(values.items())},
+        "values": {str(a): ({str(i): "<geschwaerzt>" for i in e} if a in REDACTED_ATTRS
+                            else {str(i): v.hex() for i, v in sorted(e.items())})
+                   for a, e in sorted(values.items())},
         "failed": {str(a): s for a, s in failed.items()},
     }

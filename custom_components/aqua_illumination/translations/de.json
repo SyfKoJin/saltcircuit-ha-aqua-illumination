@@ -1,13 +1,64 @@
 {
   "config": {
-    "step": {"user": {"title": "SaltCircuit – Aqua Illumination", "description": "Inoffizielle Integration für AquaIllumination-Geräte (Mobius-Bluetooth). Stufe 0.1: nur schreibgeschützter Dump-Dienst."}},
-    "abort": {"already_configured": "Die Integration ist bereits eingerichtet."}
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Pumpe auswählen",
+        "data": {
+          "serial": "Gerät"
+        }
+      },
+      "confirm": {
+        "title": "{name} einrichten",
+        "description": "{name} (Seriennummer {serial}) gefunden. Die Mobius-App auf dem Handy kann sich nicht verbinden, solange Home Assistant verbunden ist. Dafür gibt es den Schalter „Verbindung halten“."
+      }
+    },
+    "abort": {
+      "already_configured": "Das Gerät ist bereits eingerichtet.",
+      "no_devices_found": "Keine unterstützte Pumpe in Reichweite gefunden. Mobius-App auf dem Handy schließen und erneut versuchen.",
+      "not_supported": "Dieses Gerät wird (noch) nicht unterstützt."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "motor_speed": {
+        "name": "Pumpenleistung"
+      },
+      "flow": {
+        "name": "Durchfluss"
+      },
+      "power": {
+        "name": "Leistungsaufnahme"
+      },
+      "error": {
+        "name": "Fehlerstatus"
+      },
+      "override": {
+        "name": "Override-Modus"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "rssi": {
+        "name": "Signalstärke"
+      }
+    },
+    "switch": {
+      "keep_connected": {
+        "name": "Verbindung halten"
+      }
+    }
   },
   "services": {
     "dump": {
       "name": "Geräte-Dump (nur lesen)",
-      "description": "Liest alle unterstützten Attribute der Mobius-Geräte in Reichweite und speichert sie als JSON in /config. Schreibt nichts ans Gerät.",
-      "fields": {"address": {"name": "Bluetooth-Adresse", "description": "Optional. Ohne Angabe werden alle gefundenen Mobius-Geräte gelesen."}}
+      "description": "Liest alle unterstützten Attribute der Mobius-Geräte in Reichweite und speichert sie als JSON in /config. Zugangsdaten werden geschwärzt. Schreibt nichts ans Gerät.",
+      "fields": {
+        "address": {
+          "name": "Bluetooth-Adresse",
+          "description": "Optional. Ohne Angabe werden alle gefundenen Geräte gelesen."
+        }
+      }
     }
   }
 }

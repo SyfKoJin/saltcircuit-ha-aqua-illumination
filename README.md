@@ -1,22 +1,28 @@
 # SaltCircuit – Aqua Illumination (inoffiziell)
 
-Home-Assistant-Integration für AquaIllumination-Geräte (Start: Orbit 4) über das lokale Mobius-Bluetooth-Protokoll, ohne Cloud.
+Home-Assistant-Integration für AquaIllumination-Pumpen (getestet: Orbit 4) über das lokale Mobius-Bluetooth-Protokoll, ohne Cloud.
 Nicht verbunden mit oder unterstützt von AquaIllumination.
 
-**Status 0.1.0 (Entwurf):** nur ein schreibgeschützter Dump-Dienst. Er liest alle Attribute der Geräte in Reichweite und speichert sie als JSON. Entitäten und Steuerung folgen nach Auswertung des Dumps.
+**Status 0.2.0 (Entwurf):** nur Lesen. Sensoren, kein Schreiben ans Gerät.
+
+## Entitäten (Orbit 4)
+Pumpenleistung (%), Durchfluss (l/h), Leistungsaufnahme (W), Fehlerstatus, Override-Modus, Firmware, Signalstärke und der Schalter **Verbindung halten**.
 
 ## Installation (Marketplace/HACS)
 1. Repo als benutzerdefiniertes Repository (Typ Integration) hinzufügen und herunterladen.
-2. Home Assistant neu starten, dann Einstellungen → Geräte & Dienste → Integration hinzufügen → „SaltCircuit – Aqua Illumination“.
+2. Home Assistant neu starten. Die Pumpe wird per Bluetooth erkannt (sonst: Integration hinzufügen und auswählen).
 
-## Probe (nur lesen)
-1. Mobius-App auf dem Handy schließen (pro Gerät ist nur eine Bluetooth-Verbindung möglich).
-2. Entwicklerwerkzeuge → Aktionen → `aqua_illumination.dump` ausführen (optional mit `address`).
-3. Das Ergebnis erscheint als Antwort und liegt zusätzlich als `/config/aqua_illumination_dump_<ADRESSE>.json`.
+## Wichtig
+- Mobius erlaubt pro Gerät nur **eine** Bluetooth-Verbindung. Solange „Verbindung halten“ an ist, erreicht die Mobius-App die Pumpe nicht. Zum Nutzen der App den Schalter ausschalten.
+- Das Signal muss für eine stabile Verbindung reichen (Adapter oder ESPHome-Proxy mit aktiven Verbindungen in der Nähe).
 
-Ohne Home Assistant: `python3 tools/probe.py scan` und `python3 tools/probe.py dump <ADRESSE>` (benötigt `bleak`).
+## Dump-Dienst (Diagnose, nur lesen)
+`aqua_illumination.dump` liest alle unterstützten Attribute und speichert sie als `/config/aqua_illumination_dump_<ADRESSE>.json`. Zugangsdaten werden geschwärzt. Die Datei trotzdem nicht öffentlich teilen.
+
+## Ohne Home Assistant
+`python3 tools/probe.py scan` und `python3 tools/probe.py dump <ADRESSE>` (benötigt `bleak`, gibt Zugangsdaten **ungeschwärzt** aus).
 
 ## Ordner
-- `custom_components/aqua_illumination/` Integration (`protocol.py` ohne HA-Abhängigkeit)
+- `custom_components/aqua_illumination/` Integration (`protocol.py`, `decode.py` ohne HA-Abhängigkeit)
 - `tests/` Tests (`python3 -m pytest tests`)
 - `tools/probe.py` Probe ohne HA

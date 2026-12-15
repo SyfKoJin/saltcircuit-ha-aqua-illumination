@@ -1,13 +1,64 @@
 {
   "config": {
-    "step": {"user": {"title": "SaltCircuit – Aqua Illumination", "description": "Inoffizielle Integration für AquaIllumination-Geräte (Mobius-Bluetooth). Stufe 0.1: nur schreibgeschützter Dump-Dienst."}},
-    "abort": {"already_configured": "Die Integration ist bereits eingerichtet."}
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Select pump",
+        "data": {
+          "serial": "Device"
+        }
+      },
+      "confirm": {
+        "title": "Set up {name}",
+        "description": "Found {name} (serial {serial}). The Mobius app cannot connect while Home Assistant holds the connection; use the “Keep connected” switch."
+      }
+    },
+    "abort": {
+      "already_configured": "Device is already configured.",
+      "no_devices_found": "No supported pump in range. Close the Mobius app on your phone and try again.",
+      "not_supported": "This device is not supported (yet)."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "motor_speed": {
+        "name": "Pump power"
+      },
+      "flow": {
+        "name": "Flow"
+      },
+      "power": {
+        "name": "Power consumption"
+      },
+      "error": {
+        "name": "Error state"
+      },
+      "override": {
+        "name": "Override mode"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "rssi": {
+        "name": "Signal strength"
+      }
+    },
+    "switch": {
+      "keep_connected": {
+        "name": "Keep connected"
+      }
+    }
   },
   "services": {
     "dump": {
-      "name": "Geräte-Dump (nur lesen)",
-      "description": "Liest alle unterstützten Attribute der Mobius-Geräte in Reichweite und speichert sie als JSON in /config. Schreibt nichts ans Gerät.",
-      "fields": {"address": {"name": "Bluetooth-Adresse", "description": "Optional. Ohne Angabe werden alle gefundenen Mobius-Geräte gelesen."}}
+      "name": "Device dump (read only)",
+      "description": "Reads all supported attributes of Mobius devices in range and saves them as JSON in /config. Credentials are redacted. Writes nothing to the device.",
+      "fields": {
+        "address": {
+          "name": "Bluetooth address",
+          "description": "Optional. Without it all found devices are read."
+        }
+      }
     }
   }
 }

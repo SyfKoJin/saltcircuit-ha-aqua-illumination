@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.1.0 – Entwurf, noch nicht committet
+## 0.2.0 – Entwurf, noch nicht committet
+- Sensoren für AquaIllumination-Pumpen (getestet am Orbit 4): Pumpenleistung (%), Durchfluss (l/h, nur wenn die Pumpe einen Flussbereich meldet), Leistungsaufnahme (W), Fehlerstatus, Override-Modus, Firmware, Signalstärke
+- Dauerhafte Bluetooth-Verbindung (Abfrage alle 15 s) mit automatischem Wiederverbinden
+- Schalter „Verbindung halten“ (aus = Verbindung frei für die Mobius-App)
+- Einrichtung per Bluetooth-Erkennung oder Auswahlliste, Identität über die Seriennummer
+- Dump-Dienst schwärzt Zugangsdaten (Thread-Schlüssel, PIN, EUI) und nutzt bei eingerichteten Geräten deren Verbindung
+- Der alte 0.1.0-Eintrag ohne Gerät bleibt harmlos und kann gelöscht werden
+
+## 0.1.0 – 2026-12-15
 - Protokollschicht (Frames, CRC16, Get/Attribut-Liste), Tests gegen Beispiel-Frames der Protokollbeschreibung
 - Schreibgeschützter Dienst `aqua_illumination.dump` über HA-Bluetooth (Proxys/Adapter)
 - Probe ohne HA (`tools/probe.py`)
