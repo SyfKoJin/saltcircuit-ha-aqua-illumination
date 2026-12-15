@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.2
+- Fix: `set_time` blockierte sich selbst (Neuladen innerhalb der Sperre).
+
 ## 0.5.1
 - Neu: Dienst `aqua_illumination.set_time` stellt die Pumpenuhr auf die HA-Zeit (Epoch, Gruppe 1; Zeitzone bleibt). Rueckgabe: Abweichung vorher/nachher.
 
