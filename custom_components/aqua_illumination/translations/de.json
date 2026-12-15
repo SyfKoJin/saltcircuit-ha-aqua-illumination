@@ -66,6 +66,9 @@
       },
       "resume": {
         "name": "Zeitplan fortsetzen"
+      },
+      "clear_override": {
+        "name": "Override aufheben"
       }
     },
     "number": {

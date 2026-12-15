@@ -14,7 +14,7 @@ from .entity import AquaIlluminationEntity
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
                             async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     c: MobiusCoordinator = entry.runtime_data
-    async_add_entities([FeedModeButton(c), ResumeScheduleButton(c)])
+    async_add_entities([FeedModeButton(c), ResumeScheduleButton(c), ClearOverrideButton(c)])
 
 
 class _Base(AquaIlluminationEntity, ButtonEntity):
@@ -45,3 +45,14 @@ class ResumeScheduleButton(_Base):
 
     async def async_press(self) -> None:
         await self._run(self.coordinator.async_resume_schedule())
+
+
+class ClearOverrideButton(_Base):
+    _attr_translation_key = "clear_override"
+    _attr_icon = "mdi:hand-back-right-off"
+
+    def __init__(self, coordinator: MobiusCoordinator) -> None:
+        super().__init__(coordinator, "clear_override")
+
+    async def async_press(self) -> None:
+        await self._run(self.coordinator.async_clear_override())

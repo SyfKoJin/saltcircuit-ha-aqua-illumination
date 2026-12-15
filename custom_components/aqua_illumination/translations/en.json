@@ -66,6 +66,9 @@
       },
       "resume": {
         "name": "Resume schedule"
+      },
+      "clear_override": {
+        "name": "Clear override"
       }
     },
     "number": {

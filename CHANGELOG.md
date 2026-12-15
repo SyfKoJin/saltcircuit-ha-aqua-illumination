@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0
+- Neu: Taste "Override aufheben" (Override-Modus 705 = None). AllOff/Manual werden bewusst nicht angeboten.
+
 ## 0.5.2
 - Fix: `set_time` blockierte sich selbst (Neuladen innerhalb der Sperre).
 

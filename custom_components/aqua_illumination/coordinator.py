@@ -158,6 +158,19 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         finally:
             await self.async_request_refresh()
 
+    async def async_clear_override(self) -> None:
+        """Override-Modus (705) auf 'None' setzen. 'AllOff' und 'Manual' werden bewusst nicht angeboten."""
+        try:
+            async with self._lock:
+                session = await self._ensure_connected()
+                try:
+                    await write_attribute(session, decode.ATTR_OVERRIDE, bytes([0]))
+                finally:
+                    if not self.keep_connected:
+                        await self._disconnect()
+        finally:
+            await self.async_request_refresh()
+
     async def async_set_time(self) -> dict[str, Any]:
         """Uhr der Pumpe auf die aktuelle Zeit stellen (Epoch 201, Gruppe 1). Die Zeitzone bleibt unveraendert."""
         try:
