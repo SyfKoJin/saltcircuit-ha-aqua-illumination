@@ -31,3 +31,20 @@ Pumpenleistung (%), Durchfluss (l/h), Leistungsaufnahme (W, standardmäßig aus 
 
 - `aqua_illumination.start_feed_mode` startet die Szene „Feed Mode“ (Dauer 10–3600 s, Standard 600 s). Die Pumpe läuft mit der in der Szene hinterlegten Leistung und kehrt danach selbst zum Zeitplan zurück.
 - `aqua_illumination.resume_schedule` beendet eine laufende Szene sofort.
+
+### Zeitplan (ab 0.4.0, Vorabversion)
+
+- `aqua_illumination.read_schedule` gibt die Blöcke lesbar zurück, z. B. `00:00 Random 30-70 % (Varianz 500)`.
+- `aqua_illumination.set_schedule` ersetzt den ganzen Zeitplan. Beispiel:
+
+```yaml
+action: aqua_illumination.set_schedule
+data:
+  points:
+    - {time: "00:00", mode: Random, min_speed: 30, max_speed: 70, variance: 500}
+    - {time: "22:00", mode: ConstantSpeed, speed: 40}
+    - {time: "23:00", mode: Pulse, speed: 60, on_time: 5, off_time: 2.5}
+```
+
+  Modi: `ConstantSpeed` (`speed`), `Random` (`min_speed`, `max_speed`, `variance` 0–1000), `Pulse` (`speed`, `on_time`, `off_time` in Sekunden). Leistung 0–100 %. Vor dem Schreiben wird der alte Zeitplan als Datei gesichert.
+- `aqua_illumination.restore_schedule` schreibt die neueste (oder die mit `file` benannte) Sicherung zurück.

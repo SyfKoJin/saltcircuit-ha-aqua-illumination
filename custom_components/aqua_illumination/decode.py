@@ -30,7 +30,7 @@ PV_MOTOR_POWER, PV_GPH = 4, 11
 # Eine Abfrage pro Poll (u8-Felder): (attrId, index, count)
 STATUS_REQUEST = [
     (ATTR_MOTOR_SPEED, 0, 1), (ATTR_PHYSICAL, PV_MOTOR_POWER, 1), (ATTR_PHYSICAL, PV_GPH, 1),
-    (ATTR_ERROR, 0, 1), (ATTR_OVERRIDE, 0, 1),
+    (ATTR_ERROR, 0, 1), (ATTR_OVERRIDE, 0, 1), (501, 0, 1),
 ]
 IDENTITY_REQUEST = [
     (ATTR_FIRMWARE, 0, 0xFF), (ATTR_SERIAL, 0, 1), (ATTR_MODEL, 0, 1),
@@ -93,6 +93,7 @@ def parse_status(values: dict[int, dict[int, bytes]], flow_trusted: bool) -> dic
         "error_code": err,
         "error": None if err is None else ERROR_NAMES.get(err, f"Code {err}"),
         "override": None if ovr is None else OVERRIDE_NAMES.get(ovr, f"Code {ovr}"),
+        "schedule_checksum": _int(values.get(501, {}).get(0)),
     }
 
 

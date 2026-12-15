@@ -13,6 +13,7 @@ REAL = {
     4: {0: bytes.fromhex("0401")},
     101: {4: bytes.fromhex("01000000"), 11: bytes.fromhex("bf0a0000")},
     107: {0: bytes.fromhex("0000")},
+    501: {0: bytes.fromhex("9be2")},
     700: {0: bytes.fromhex("2c01")},
     705: {0: b"\x00"},
     707: {0: bytes.fromhex("0605")},
@@ -59,6 +60,7 @@ def test_identity_and_status_with_fake_orbit():
     assert st["motor_speed"] == 30.0 and st["reverse"] is False
     assert st["power"] == 1 and st["flow"] == round(2751 * 3.785411784) == 10414
     assert st["error"] == "NoError" and st["override"] == "None"
+    assert st["schedule_checksum"] == 0xE29B
 
 
 def test_flow_hidden_without_flow_range():

@@ -28,3 +28,34 @@ resume_schedule:
       example: "AA:BB:CC:DD:EE:FF"
       selector:
         text:
+read_schedule:
+  fields:
+    address:
+      required: false
+      example: "AA:BB:CC:DD:EE:FF"
+      selector:
+        text:
+set_schedule:
+  fields:
+    points:
+      required: true
+      example: '[{"time": "00:00", "mode": "Random", "min_speed": 30, "max_speed": 70, "variance": 500}]'
+      selector:
+        object:
+    address:
+      required: false
+      example: "AA:BB:CC:DD:EE:FF"
+      selector:
+        text:
+restore_schedule:
+  fields:
+    file:
+      required: false
+      example: "aqua_illumination_schedule_backup_A2780018AARBC1_1797350000.json"
+      selector:
+        text:
+    address:
+      required: false
+      example: "AA:BB:CC:DD:EE:FF"
+      selector:
+        text:

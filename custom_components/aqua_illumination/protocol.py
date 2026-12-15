@@ -103,6 +103,14 @@ def set_request(message_id: int, attr: int, value: bytes, index: int = 0) -> byt
     return build_frame(GROUP_REQUEST, OP_SET, message_id, data)
 
 
+def set_multi_request(message_id: int, attr: int, values: list[bytes], index: int = 0) -> bytes:
+    """Set (0x18) fuer mehrere aufeinanderfolgende Elemente (z. B. ein ganzer Zeitplan). Alle gleich lang."""
+    if not values or len({len(v) for v in values}) != 1 or len(values) > 255:
+        raise ValueError("Elemente muessen gleich lang sein (1-255 Stueck)")
+    data = attr.to_bytes(2, "little") + bytes([index, len(values), len(values[0])]) + b"".join(values)
+    return build_frame(GROUP_REQUEST, OP_SET, message_id, data)
+
+
 def list_request(message_id: int, wide: bool) -> bytes:
     """Unterstuetzte Attribute auflisten (leere Daten = alle)."""
     return build_frame(GROUP_REQUEST, OP_LIST_WIDE if wide else OP_LIST_NARROW, message_id)

@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import time
+from pathlib import Path
 from datetime import timedelta
 from typing import Any
 
@@ -15,7 +18,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from . import decode
 from . import protocol as p
-from .client import Session, dump_attributes, read_attributes, write_attribute
+from . import schedule as sch
+from .client import Session, dump_attributes, read_attributes, read_schedule, write_attribute, write_schedule
 from .const import CONF_ADDRESS, CONF_KEEP_CONNECTED, CONF_SERIAL, DOMAIN, POLL_SECONDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,6 +37,8 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._client: BleakClientWithServiceCache | None = None
         self._session: Session | None = None
         self._lock = asyncio.Lock()
+        self.schedule: list[dict[str, Any]] | None = None
+        self._schedule_checksum: int | None = None
 
     # --- Schalter "Verbindung halten" ---------------------------------------
     @property
@@ -93,10 +99,15 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     except (BleakError, TimeoutError, OSError, ConnectionError, p.ProtocolError) as err:
                         raise UpdateFailed(f"{type(err).__name__}: {err}") from err
                 await self._disconnect()
-                return {"paused": True, **{k: None for k in ("motor_speed", "power", "flow", "error", "override")}}
+                return {"paused": True, "schedule": self.schedule,
+                        **{k: None for k in ("motor_speed", "power", "flow", "error", "override")}}
             try:
                 session = await self._ensure_connected()
                 values = await read_attributes(session, decode.STATUS_REQUEST)
+                checksum = decode.parse_status(values, False)["schedule_checksum"]
+                if self.schedule is None or checksum != self._schedule_checksum:  # Zeitplan nur bei Aenderung neu lesen
+                    elements, checksum = await read_schedule(session)
+                    self.schedule, self._schedule_checksum = sch.decode_schedule(elements), checksum
             except UpdateFailed:
                 raise
             except (BleakError, TimeoutError, OSError, ConnectionError, p.ProtocolError) as err:
@@ -106,6 +117,7 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         info = bluetooth.async_last_service_info(self.hass, self.address, connectable=True)
         data["rssi"] = info.rssi if info else None
         data["paused"] = False
+        data["schedule"] = self.schedule
         return data
 
     # --- Dump (nur lesen) ---------------------------------------------------------
@@ -144,6 +156,86 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return await self._write_and_read_scene(decode.ATTR_OPERATION_STATE, bytes([decode.OPERATION_SCHEDULE]))
         finally:
             await self.async_request_refresh()
+
+    # --- Zeitplan lesen / schreiben / wiederherstellen -----------------------------------
+    def _backup_path(self) -> Path:
+        return Path(self.hass.config.path(f"aqua_illumination_schedule_backup_{self.serial}_{int(time.time())}.json"))
+
+    def _latest_backup(self) -> Path:
+        files = sorted(Path(self.hass.config.path()).glob(f"aqua_illumination_schedule_backup_{self.serial}_*.json"))
+        if not files:
+            raise ConnectionError("Keine Sicherung gefunden")
+        return files[-1]
+
+    @staticmethod
+    def _summary(elements: dict[int, bytes], checksum: int | None) -> dict[str, Any]:
+        points = sch.decode_schedule(elements)
+        computed = sch.checksum(sch.active_raw(elements))
+        return {"blocks": [sch.describe(pt) for pt in points], "points": points,
+                "checksum": checksum, "checksum_ok": checksum == computed}
+
+    async def async_read_schedule(self) -> dict[str, Any]:
+        async with self._lock:
+            session = await self._ensure_connected()
+            try:
+                elements, checksum = await read_schedule(session)
+            finally:
+                if not self.keep_connected:
+                    await self._disconnect()
+        return self._summary(elements, checksum)
+
+    async def _write_verified(self, session: Session, encoded: list[bytes]) -> dict[str, Any]:
+        """Schreiben, zurueckLesen, Pruefsumme vergleichen. Wirft ConnectionError, wenn die Pumpe etwas anderes meldet."""
+        await write_schedule(session, encoded)
+        await asyncio.sleep(1)
+        elements, checksum = await read_schedule(session)
+        summary = self._summary(elements, checksum)
+        if sch.active_raw(elements) != sch.active_raw(dict(enumerate(encoded))) or not summary["checksum_ok"]:
+            raise ConnectionError("Pumpe meldet nach dem Schreiben einen anderen Zeitplan als gesendet")
+        self.schedule, self._schedule_checksum = summary["points"], checksum
+        return summary
+
+    async def async_set_schedule(self, specs: list[dict[str, Any]]) -> dict[str, Any]:
+        """Neuen Zeitplan schreiben. Ablauf: pruefen, Sicherung, schreiben, zurueckLesen; bei Abweichung Sicherung zurueckspielen."""
+        encoded = sch.encode_schedule(specs)  # wirft ScheduleError vor jedem Schreiben
+        async with self._lock:
+            session = await self._ensure_connected()
+            try:
+                old, old_checksum = await read_schedule(session)
+                backup = self._backup_path()
+                await self.hass.async_add_executor_job(
+                    backup.write_text, json.dumps({"serial": self.serial, "time": int(time.time()), "checksum": old_checksum,
+                                                   "elements": [old.get(i, bytes(sch.POINT_SIZE)).hex() for i in range(sch.DEFAULT_CAPACITY)]}, indent=1))
+                try:
+                    summary = await self._write_verified(session, encoded)
+                except (ConnectionError, TimeoutError, OSError) as err:
+                    restored = [old.get(i, bytes(sch.POINT_SIZE)) for i in range(sch.DEFAULT_CAPACITY)]
+                    await self._write_verified(session, restored)
+                    raise ConnectionError(f"{err}. Alter Zeitplan wurde wiederhergestellt (Sicherung {backup.name})") from err
+            finally:
+                if not self.keep_connected:
+                    await self._disconnect()
+        await self.async_request_refresh()
+        return {"backup": backup.name, **summary}
+
+    async def async_restore_schedule(self, name: str | None = None) -> dict[str, Any]:
+        """Zeitplan aus einer Sicherungsdatei (Standard: die neueste) zurueckschreiben."""
+        if name and (Path(name).name != name or not name.startswith(f"aqua_illumination_schedule_backup_{self.serial}_")):
+            raise ConnectionError("Ungueltiger Sicherungsname")
+        path = Path(self.hass.config.path(name)) if name else self._latest_backup()
+        data = json.loads(await self.hass.async_add_executor_job(path.read_text))
+        if data.get("serial") != self.serial:
+            raise ConnectionError("Sicherung gehoert zu einem anderen Geraet")
+        elements = [bytes.fromhex(h) for h in data["elements"]]
+        async with self._lock:
+            session = await self._ensure_connected()
+            try:
+                summary = await self._write_verified(session, elements)
+            finally:
+                if not self.keep_connected:
+                    await self._disconnect()
+        await self.async_request_refresh()
+        return {"restored_from": path.name, **summary}
 
     async def async_shutdown(self) -> None:
         await super().async_shutdown()

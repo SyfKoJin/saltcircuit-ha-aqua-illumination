@@ -67,6 +67,21 @@ async def write_attribute(session: Session, attr: int, value: bytes, index: int 
         raise ConnectionError(f"Set {attr} fehlgeschlagen: {p.STATUS_NAMES.get(status, status)}")
 
 
+async def read_schedule(session: Session) -> tuple[dict[int, bytes], int | None]:
+    """Zeitplan (500) und Pruefsumme (501), je in einer eigenen Anfrage (laut Doku)."""
+    elements = (await read_attributes(session, [(500, 0, 0xFF)])).get(500, {})
+    raw = (await read_attributes(session, [(501, 0, 1)])).get(501, {}).get(0)
+    return elements, int.from_bytes(raw, "little") if raw else None
+
+
+async def write_schedule(session: Session, elements: list[bytes]) -> None:
+    """Zeitplan schreiben (alle Elemente ab Index 0, mit leeren Slots bis zur Kapazitaet). Nur nach Sicherung nutzen."""
+    frame = await session.request(lambda m: p.set_multi_request(m, 500, elements))
+    status = p.status_of(frame)
+    if status != 0:
+        raise ConnectionError(f"Zeitplan schreiben fehlgeschlagen: {p.STATUS_NAMES.get(status, status)}")
+
+
 async def dump_attributes(session: Session) -> dict[str, Any]:
     """Alle unterstuetzten Attribute lesen. Nur Get/List, nie Set."""
     listing: dict[int, list[int]] | None = None

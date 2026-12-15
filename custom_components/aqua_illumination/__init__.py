@@ -17,12 +17,16 @@ from homeassistant.helpers.typing import ConfigType
 from . import protocol as p
 from .client import Session, dump_attributes
 from . import decode
-from .const import CONF_ADDRESS, DOMAIN, SERVICE_DUMP, SERVICE_FEED_START, SERVICE_RESUME
+from . import schedule as sch
+from .const import (CONF_ADDRESS, DOMAIN, SERVICE_DUMP, SERVICE_FEED_START, SERVICE_READ_SCHEDULE, SERVICE_RESTORE_SCHEDULE,
+                    SERVICE_RESUME, SERVICE_SET_SCHEDULE)
 from .coordinator import MobiusCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
 SCHEMA = vol.Schema({vol.Optional("address"): str})
+SET_SCHEDULE_SCHEMA = vol.Schema({vol.Optional("address"): str, vol.Required("points"): [dict]})
+RESTORE_SCHEMA = vol.Schema({vol.Optional("address"): str, vol.Optional("file"): str})
 FEED_SCHEMA = vol.Schema({
     vol.Optional("address"): str,
     vol.Optional("duration", default=decode.FEED_DEFAULT_SECONDS):
@@ -101,6 +105,29 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         except (ConnectionError, TimeoutError, OSError, p.ProtocolError) as err:
             raise HomeAssistantError(f"Zeitplan nicht fortgesetzt: {err}") from err
 
+    def _wrap(action: str, call_fn):
+        async def _run(call: ServiceCall) -> dict:
+            try:
+                return await call_fn(_target(call), call)
+            except (ConnectionError, TimeoutError, OSError, p.ProtocolError, sch.ScheduleError) as err:
+                raise HomeAssistantError(f"{action}: {err}") from err
+        return _run
+
+    async def _read_sched(c: MobiusCoordinator, _call: ServiceCall) -> dict:
+        return await c.async_read_schedule()
+
+    async def _set_sched(c: MobiusCoordinator, call: ServiceCall) -> dict:
+        return await c.async_set_schedule(call.data["points"])
+
+    async def _restore_sched(c: MobiusCoordinator, call: ServiceCall) -> dict:
+        return await c.async_restore_schedule(call.data.get("file"))
+
+    hass.services.async_register(DOMAIN, SERVICE_READ_SCHEDULE, _wrap("Zeitplan nicht gelesen", _read_sched), schema=SCHEMA,
+                                 supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN, SERVICE_SET_SCHEDULE, _wrap("Zeitplan nicht geschrieben", _set_sched),
+                                 schema=SET_SCHEDULE_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN, SERVICE_RESTORE_SCHEDULE, _wrap("Zeitplan nicht wiederhergestellt", _restore_sched),
+                                 schema=RESTORE_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, SERVICE_FEED_START, _handle_feed, schema=FEED_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, SERVICE_RESUME, _handle_resume, schema=SCHEMA,

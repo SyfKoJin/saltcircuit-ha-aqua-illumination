@@ -11,8 +11,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE, SIGNAL_STRENGTH_DECIBELS_MILLIWATT, EntityCategory, UnitOfPower, UnitOfVolumeFlowRate)
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from . import schedule as sch
 from .coordinator import MobiusCoordinator
 from .entity import AquaIlluminationEntity
 
@@ -21,9 +23,24 @@ from .entity import AquaIlluminationEntity
 class AISensorDescription(SensorEntityDescription):
     value_fn: Callable[[MobiusCoordinator], Any]
     needs_flow: bool = False
+    attrs_fn: Callable[[MobiusCoordinator], dict[str, Any]] | None = None
+
+
+def _schedule_now(c: MobiusCoordinator) -> str | None:
+    points = (c.data or {}).get("schedule")
+    if not points:
+        return None
+    now = dt_util.now()
+    return sch.describe(sch.active_block(points, now.hour * 60 + now.minute))
+
+
+def _schedule_attrs(c: MobiusCoordinator) -> dict[str, Any]:
+    return {"bloecke": [sch.describe(pt) for pt in (c.data or {}).get("schedule") or []]}
 
 
 SENSORS: tuple[AISensorDescription, ...] = (
+    AISensorDescription(key="schedule", translation_key="schedule", entity_category=EntityCategory.DIAGNOSTIC,
+                        icon="mdi:calendar-clock", value_fn=_schedule_now, attrs_fn=_schedule_attrs),
     AISensorDescription(key="motor_speed", translation_key="motor_speed", native_unit_of_measurement=PERCENTAGE,
                         state_class=SensorStateClass.MEASUREMENT, icon="mdi:fan",
                         value_fn=lambda c: c.data.get("motor_speed")),
@@ -66,6 +83,11 @@ class AISensor(AquaIlluminationEntity, SensorEntity):
     @property
     def native_value(self) -> Any:
         return self.entity_description.value_fn(self.coordinator) if self.coordinator.data else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        fn = self.entity_description.attrs_fn
+        return fn(self.coordinator) if fn and self.coordinator.data else None
 
     @property
     def available(self) -> bool:

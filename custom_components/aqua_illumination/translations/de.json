@@ -41,6 +41,9 @@
       },
       "rssi": {
         "name": "Signalstärke"
+      },
+      "schedule": {
+        "name": "Zeitplan (aktueller Block)"
       }
     },
     "switch": {

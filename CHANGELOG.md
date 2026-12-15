@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 – 2026-12-15
+- Zeitplan (Schedule1, Attribut 500): neuer Sensor „Zeitplan (aktueller Block)“ (Diagnose; Attribut `bloecke` listet alle Blöcke); wird nur neu gelesen, wenn sich die Prüfsumme (501) ändert
+- Dienste `aqua_illumination.read_schedule`, `set_schedule` und `restore_schedule`
+- `set_schedule` prüft zuerst (Zeiten aufsteigend, Leistung 0–100 %, Pulse 2–30 s in 0,25-s-Schritten), sichert den alten Zeitplan als Datei `aqua_illumination_schedule_backup_<Seriennummer>_<Zeit>.json` im HA-Konfigurationsordner, schreibt, liest zurück und vergleicht Inhalt und Prüfsumme; bei Abweichung wird der alte Zeitplan automatisch zurückgeschrieben
+- Schreibbare Modi: ConstantSpeed, Random, Pulse (Sync braucht einen Master und folgt später)
+- Die Prüfsumme der Doku (CRC16 über die aktiven Punkte) stimmt mit dem Wert der Orbit 4 überein
+
 ## 0.3.0 – 2026-12-15
 - Erste Schreibbefehle: Dienste `aqua_illumination.start_feed_mode` (Dauer 10–3600 s, Standard 600 s) und `aqua_illumination.resume_schedule`
 - Beide geben die laufende Szene (ID, Gesamtdauer, Restzeit) als Antwort zurück; Schreiben nur an das einzelne Gerät, nie an die Gruppe
