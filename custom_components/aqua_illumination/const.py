@@ -1,6 +1,8 @@
 """Konstanten."""
 DOMAIN = "aqua_illumination"
 SERVICE_DUMP = "dump"
+SERVICE_FEED_START = "start_feed_mode"
+SERVICE_RESUME = "resume_schedule"
 CONF_ADDRESS = "address"
 CONF_SERIAL = "serial"
 CONF_MODEL = "model"

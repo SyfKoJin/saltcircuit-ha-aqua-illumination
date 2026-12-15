@@ -15,7 +15,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from . import decode
 from . import protocol as p
-from .client import Session, dump_attributes, read_attributes
+from .client import Session, dump_attributes, read_attributes, write_attribute
 from .const import CONF_ADDRESS, CONF_KEEP_CONNECTED, CONF_SERIAL, DOMAIN, POLL_SECONDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -117,6 +117,33 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             finally:
                 if not self.keep_connected:
                     await self._disconnect()
+
+    # --- Steuerung: Futtermodus (Szene 1) -------------------------------------------
+    async def _write_and_read_scene(self, attr: int, value: bytes) -> dict[str, Any]:
+        async with self._lock:
+            session = await self._ensure_connected()
+            try:
+                await write_attribute(session, attr, value)
+                await asyncio.sleep(1)
+                return decode.parse_scene(await read_attributes(session, decode.SCENE_REQUEST))
+            finally:
+                if not self.keep_connected:
+                    await self._disconnect()
+
+    async def async_start_feed_mode(self, seconds: int) -> dict[str, Any]:
+        """Futtermodus fuer `seconds` starten (die Pumpe kehrt danach selbst zum Zeitplan zurueck)."""
+        payload = decode.feed_mode_payload(seconds)
+        try:
+            return await self._write_and_read_scene(decode.ATTR_CURRENT_SCENE, payload)
+        finally:
+            await self.async_request_refresh()
+
+    async def async_resume_schedule(self) -> dict[str, Any]:
+        """Laufende Szene beenden: OperationState = Schedule."""
+        try:
+            return await self._write_and_read_scene(decode.ATTR_OPERATION_STATE, bytes([decode.OPERATION_SCHEDULE]))
+        finally:
+            await self.async_request_refresh()
 
     async def async_shutdown(self) -> None:
         await super().async_shutdown()

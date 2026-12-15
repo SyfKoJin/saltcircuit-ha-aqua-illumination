@@ -5,3 +5,26 @@ dump:
       example: "AA:BB:CC:DD:EE:FF"
       selector:
         text:
+start_feed_mode:
+  fields:
+    duration:
+      required: false
+      default: 600
+      example: 600
+      selector:
+        number:
+          min: 10
+          max: 3600
+          unit_of_measurement: s
+    address:
+      required: false
+      example: "AA:BB:CC:DD:EE:FF"
+      selector:
+        text:
+resume_schedule:
+  fields:
+    address:
+      required: false
+      example: "AA:BB:CC:DD:EE:FF"
+      selector:
+        text:

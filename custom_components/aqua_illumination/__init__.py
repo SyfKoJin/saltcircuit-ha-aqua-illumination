@@ -16,12 +16,18 @@ from homeassistant.helpers.typing import ConfigType
 
 from . import protocol as p
 from .client import Session, dump_attributes
-from .const import CONF_ADDRESS, DOMAIN, SERVICE_DUMP
+from . import decode
+from .const import CONF_ADDRESS, DOMAIN, SERVICE_DUMP, SERVICE_FEED_START, SERVICE_RESUME
 from .coordinator import MobiusCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
 SCHEMA = vol.Schema({vol.Optional("address"): str})
+FEED_SCHEMA = vol.Schema({
+    vol.Optional("address"): str,
+    vol.Optional("duration", default=decode.FEED_DEFAULT_SECONDS):
+        vol.All(vol.Coerce(int), vol.Range(min=decode.FEED_MIN_SECONDS, max=decode.FEED_MAX_SECONDS)),
+})
 
 type AquaIlluminationConfigEntry = ConfigEntry[MobiusCoordinator]
 
@@ -74,6 +80,31 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     hass.services.async_register(DOMAIN, SERVICE_DUMP, _handle_dump, schema=SCHEMA,
                                  supports_response=SupportsResponse.ONLY)
+
+    def _target(call: ServiceCall) -> MobiusCoordinator:
+        wanted = call.data.get("address", "").upper()
+        found = [e.runtime_data for e in hass.config_entries.async_loaded_entries(DOMAIN)
+                 if CONF_ADDRESS in e.data and (not wanted or e.runtime_data.address.upper() == wanted)]
+        if len(found) != 1:
+            raise HomeAssistantError("Genau ein Geraet noetig: 'address' angeben" if found else "Kein eingerichtetes Geraet")
+        return found[0]
+
+    async def _handle_feed(call: ServiceCall) -> dict:
+        try:
+            return await _target(call).async_start_feed_mode(call.data["duration"])
+        except (ConnectionError, TimeoutError, OSError, p.ProtocolError) as err:
+            raise HomeAssistantError(f"Futtermodus nicht gestartet: {err}") from err
+
+    async def _handle_resume(call: ServiceCall) -> dict:
+        try:
+            return await _target(call).async_resume_schedule()
+        except (ConnectionError, TimeoutError, OSError, p.ProtocolError) as err:
+            raise HomeAssistantError(f"Zeitplan nicht fortgesetzt: {err}") from err
+
+    hass.services.async_register(DOMAIN, SERVICE_FEED_START, _handle_feed, schema=FEED_SCHEMA,
+                                 supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN, SERVICE_RESUME, _handle_resume, schema=SCHEMA,
+                                 supports_response=SupportsResponse.OPTIONAL)
     return True
 
 

@@ -52,3 +52,8 @@ def test_parse_list_confirm():
     assert p.parse_list_confirm(narrow, wide=False) == {4: [0], 101: [4, 11]}
     wide = b"\x00" + (4).to_bytes(2, "little") + (1).to_bytes(2, "little") + (0).to_bytes(2, "little")
     assert p.parse_list_confirm(wide, wide=True) == {4: [0]}
+
+
+def test_set_request_matches_doc_example():
+    # Beispiel der Protokollbeschreibung: CurrentScene (401) = Szene 1 (Feed Mode), Dauer 0, MsgID 1
+    assert p.set_request(1, 401, bytes.fromhex("01000000")) == bytes.fromhex("02DE180100000009009101000104010000" "00A7A8")

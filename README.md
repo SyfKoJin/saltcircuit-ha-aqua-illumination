@@ -26,3 +26,8 @@ Pumpenleistung (%), Durchfluss (l/h), Leistungsaufnahme (W, standardmäßig aus 
 - `custom_components/aqua_illumination/` Integration (`protocol.py`, `decode.py` ohne HA-Abhängigkeit)
 - `tests/` Tests (`python3 -m pytest tests`)
 - `tools/probe.py` Probe ohne HA
+
+## Steuerung (ab 0.3.0, Vorabversion)
+
+- `aqua_illumination.start_feed_mode` startet die Szene „Feed Mode“ (Dauer 10–3600 s, Standard 600 s). Die Pumpe läuft mit der in der Szene hinterlegten Leistung und kehrt danach selbst zum Zeitplan zurück.
+- `aqua_illumination.resume_schedule` beendet eine laufende Szene sofort.

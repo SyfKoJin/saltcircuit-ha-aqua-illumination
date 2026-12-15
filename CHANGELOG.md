@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 – 2026-12-15
+- Erste Schreibbefehle: Dienste `aqua_illumination.start_feed_mode` (Dauer 10–3600 s, Standard 600 s) und `aqua_illumination.resume_schedule`
+- Beide geben die laufende Szene (ID, Gesamtdauer, Restzeit) als Antwort zurück; Schreiben nur an das einzelne Gerät, nie an die Gruppe
+- Geplant: Zeitplan lesen/schreiben (mit Sicherung und Rücklesen), Override, Entitäten für Futtermodus
+
 ## 0.2.1 – 2026-12-15
 - Leistungsaufnahme (W) ist standardmäßig deaktiviert: Die Orbit 4 meldet dort konstant 1 W (auch bei 30 % und 51 % Pumpenleistung), der Wert ist nur bei Vectra/NYOS belegt
 

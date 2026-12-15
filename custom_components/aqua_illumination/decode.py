@@ -94,3 +94,28 @@ def parse_status(values: dict[int, dict[int, bytes]], flow_trusted: bool) -> dic
         "error": None if err is None else ERROR_NAMES.get(err, f"Code {err}"),
         "override": None if ovr is None else OVERRIDE_NAMES.get(ovr, f"Code {ovr}"),
     }
+
+
+# --- Szenen (Futtermodus) ------------------------------------------------------
+ATTR_OPERATION_STATE, ATTR_CURRENT_SCENE, ATTR_SCENE_TIMEOUT, ATTR_SCENE_TIMER = 104, 401, 402, 403
+SCENE_FEED_MODE = 1
+OPERATION_SCHEDULE = 3
+FEED_MIN_SECONDS, FEED_MAX_SECONDS, FEED_DEFAULT_SECONDS = 10, 3600, 600
+SCENE_REQUEST = [(ATTR_CURRENT_SCENE, 0, 1), (ATTR_SCENE_TIMEOUT, 0, 1), (ATTR_SCENE_TIMER, 0, 1)]
+
+
+def feed_mode_payload(seconds: int) -> bytes:
+    """CurrentScene-Wert: Szenen-ID (u16) + Dauer in Sekunden (u16)."""
+    if not FEED_MIN_SECONDS <= seconds <= FEED_MAX_SECONDS:
+        raise ValueError(f"Dauer {seconds}s ausserhalb {FEED_MIN_SECONDS}-{FEED_MAX_SECONDS}s")
+    return SCENE_FEED_MODE.to_bytes(2, "little") + seconds.to_bytes(2, "little")
+
+
+def parse_scene(values: dict[int, dict[int, bytes]]) -> dict[str, int | bool | None]:
+    """Laufende Szene: id, Gesamtdauer, Restzeit. Laeuft nur, wenn id != 0 und Restzeit <= Gesamtdauer und > 0."""
+    cur = values.get(ATTR_CURRENT_SCENE, {}).get(0)
+    scene_id = _int(cur[0:2]) if cur else None
+    timeout = _int(values.get(ATTR_SCENE_TIMEOUT, {}).get(0))
+    timer = _int(values.get(ATTR_SCENE_TIMER, {}).get(0))
+    running = bool(scene_id and timer and timeout is not None and 0 < timer <= timeout)
+    return {"scene_id": scene_id, "timeout": timeout, "remaining": timer if running else 0, "running": running}

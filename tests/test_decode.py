@@ -94,3 +94,18 @@ def test_dump_redacts_credentials():
         s = client.Session(Fake()); await s.start(); return await client.dump_attributes(s)
     out = asyncio.run(go())
     assert out["values"]["119"] == {"0": "<geschwaerzt>"} and "11" * 16 not in json.dumps(out)
+
+
+def test_feed_mode_payload_and_scene():
+    import pytest
+    d = decode
+    assert d.feed_mode_payload(600) == bytes.fromhex("01005802")
+    for bad in (0, 9, 3601):
+        with pytest.raises(ValueError):
+            d.feed_mode_payload(bad)
+    idle = {401: {0: bytes(4)}, 402: {0: bytes.fromhex("100e")}, 403: {0: bytes(2)}}
+    assert d.parse_scene(idle) == {"scene_id": 0, "timeout": 3600, "remaining": 0, "running": False}
+    running = {401: {0: bytes.fromhex("01001e00")}, 402: {0: bytes.fromhex("1e00")}, 403: {0: bytes.fromhex("1c00")}}
+    assert d.parse_scene(running) == {"scene_id": 1, "timeout": 30, "remaining": 28, "running": True}
+    ended = {401: {0: bytes.fromhex("01001e00")}, 402: {0: bytes.fromhex("1e00")}, 403: {0: bytes.fromhex("f0ff")}}
+    assert d.parse_scene(ended)["running"] is False
