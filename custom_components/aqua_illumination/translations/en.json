@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {"user": {"title": "SaltCircuit – Aqua Illumination", "description": "Inoffizielle Integration für AquaIllumination-Geräte (Mobius-Bluetooth). Stufe 0.1: nur schreibgeschützter Dump-Dienst."}},
+    "abort": {"already_configured": "Die Integration ist bereits eingerichtet."}
+  },
+  "services": {
+    "dump": {
+      "name": "Geräte-Dump (nur lesen)",
+      "description": "Liest alle unterstützten Attribute der Mobius-Geräte in Reichweite und speichert sie als JSON in /config. Schreibt nichts ans Gerät.",
+      "fields": {"address": {"name": "Bluetooth-Adresse", "description": "Optional. Ohne Angabe werden alle gefundenen Mobius-Geräte gelesen."}}
+    }
+  }
+}

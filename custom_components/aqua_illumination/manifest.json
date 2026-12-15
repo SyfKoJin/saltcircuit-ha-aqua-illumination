@@ -1,0 +1,13 @@
+{
+  "domain": "aqua_illumination",
+  "name": "SaltCircuit – Aqua Illumination (inoffiziell)",
+  "codeowners": ["@SyfKoJin"],
+  "config_flow": true,
+  "dependencies": ["bluetooth"],
+  "documentation": "https://github.com/SyfKoJin/saltcircuit-ha-aqua-illumination",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/SyfKoJin/saltcircuit-ha-aqua-illumination/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
