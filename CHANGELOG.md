@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.2
+- Fix: Signal- und Adapter-Sensor bleiben auch bei ausgeschaltetem "Verbindung halten" verfügbar und zeigen dann, welche Adapter/Proxys die Pumpe sehen.
+
 ## 0.6.1
 - Neu: Diagnose-Sensor "Bluetooth-Adapter (stärkster)" mit Attribut `adapter_signal` (alle Adapter/Proxys, die das Gerät sehen, mit RSSI).
 - Salt-Circuit-Icon für die Integration (ab Home Assistant 2026.3 sichtbar).

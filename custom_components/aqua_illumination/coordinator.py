@@ -100,7 +100,11 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     except (BleakError, TimeoutError, OSError, ConnectionError, p.ProtocolError) as err:
                         raise UpdateFailed(f"{type(err).__name__}: {err}") from err
                 await self._disconnect()
+                info = bluetooth.async_last_service_info(self.hass, self.address, connectable=True)
+                scanners = self._scanner_rssi()
                 return {"paused": True, "schedule": self.schedule,
+                        "rssi": info.rssi if info else None, "scanners": scanners,
+                        "best_scanner": next(iter(scanners), None),
                         **{k: None for k in ("motor_speed", "power", "flow", "error", "override")}}
             try:
                 session = await self._ensure_connected()

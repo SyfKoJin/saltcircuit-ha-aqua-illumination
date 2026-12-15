@@ -113,4 +113,7 @@ class AISensor(AquaIlluminationEntity, SensorEntity):
         # Firmware ist nach dem ersten Kontakt bekannt, auch wenn die Verbindung pausiert
         if self.entity_description.key == "firmware":
             return self.coordinator.identity is not None
+        # Signal und Adapter sind auch ohne Verbindung sichtbar (Pumpe sendet dann wieder Advertising)
+        if self.entity_description.key in ("rssi", "scanner"):
+            return self.coordinator.last_update_success
         return super().available
