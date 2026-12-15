@@ -2,6 +2,8 @@
 
 ## 0.6.1
 - Neu: Diagnose-Sensor "Bluetooth-Adapter (stärkster)" mit Attribut `adapter_signal` (alle Adapter/Proxys, die das Gerät sehen, mit RSSI).
+- Salt-Circuit-Icon für die Integration (ab Home Assistant 2026.3 sichtbar).
+- Automatische GitHub-Releases (`v<Version>`) bei jedem Push auf `main`, damit HA Versionsnummern statt Commit-Hashes zeigt.
 
 ## 0.6.0
 - Neu: Taste "Override aufheben" (Override-Modus 705 = None). AllOff/Manual werden bewusst nicht angeboten.
