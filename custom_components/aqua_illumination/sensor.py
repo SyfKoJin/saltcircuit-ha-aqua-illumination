@@ -9,11 +9,14 @@ from homeassistant.components.sensor import (
     SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
-    PERCENTAGE, SIGNAL_STRENGTH_DECIBELS_MILLIWATT, EntityCategory, UnitOfPower, UnitOfVolumeFlowRate)
+    PERCENTAGE, SIGNAL_STRENGTH_DECIBELS_MILLIWATT, EntityCategory, UnitOfPower, UnitOfTime, UnitOfVolumeFlowRate)
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+import time
+
+from . import decode
 from . import schedule as sch
 from .coordinator import MobiusCoordinator
 from .entity import AquaIlluminationEntity
@@ -38,7 +41,20 @@ def _schedule_attrs(c: MobiusCoordinator) -> dict[str, Any]:
     return {"bloecke": [sch.describe(pt) for pt in (c.data or {}).get("schedule") or []]}
 
 
+def _clock_offset(c: MobiusCoordinator) -> int | None:
+    epoch = (c.data or {}).get("clock_epoch")
+    return None if epoch is None else round(epoch - time.time())
+
+
 SENSORS: tuple[AISensorDescription, ...] = (
+    AISensorDescription(key="scene", translation_key="scene", icon="mdi:fish",
+                        value_fn=lambda c: decode.scene_label(c.data.get("scene_scene_id"), bool(c.data.get("scene_running")))),
+    AISensorDescription(key="scene_remaining", translation_key="scene_remaining", device_class=SensorDeviceClass.DURATION,
+                        native_unit_of_measurement=UnitOfTime.SECONDS, state_class=SensorStateClass.MEASUREMENT,
+                        value_fn=lambda c: c.data.get("scene_remaining")),
+    AISensorDescription(key="clock_offset", translation_key="clock_offset", device_class=SensorDeviceClass.DURATION,
+                        native_unit_of_measurement=UnitOfTime.SECONDS, entity_category=EntityCategory.DIAGNOSTIC,
+                        icon="mdi:clock-alert-outline", value_fn=_clock_offset),
     AISensorDescription(key="schedule", translation_key="schedule", entity_category=EntityCategory.DIAGNOSTIC,
                         icon="mdi:calendar-clock", value_fn=_schedule_now, attrs_fn=_schedule_attrs),
     AISensorDescription(key="motor_speed", translation_key="motor_speed", native_unit_of_measurement=PERCENTAGE,

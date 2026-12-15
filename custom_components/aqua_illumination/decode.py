@@ -30,7 +30,8 @@ PV_MOTOR_POWER, PV_GPH = 4, 11
 # Eine Abfrage pro Poll (u8-Felder): (attrId, index, count)
 STATUS_REQUEST = [
     (ATTR_MOTOR_SPEED, 0, 1), (ATTR_PHYSICAL, PV_MOTOR_POWER, 1), (ATTR_PHYSICAL, PV_GPH, 1),
-    (ATTR_ERROR, 0, 1), (ATTR_OVERRIDE, 0, 1), (501, 0, 1),
+    (ATTR_ERROR, 0, 1), (ATTR_OVERRIDE, 0, 1), (501, 0, 1), (201, 0, 1),
+    (401, 0, 1), (402, 0, 1), (403, 0, 1),
 ]
 IDENTITY_REQUEST = [
     (ATTR_FIRMWARE, 0, 0xFF), (ATTR_SERIAL, 0, 1), (ATTR_MODEL, 0, 1),
@@ -94,6 +95,8 @@ def parse_status(values: dict[int, dict[int, bytes]], flow_trusted: bool) -> dic
         "error": None if err is None else ERROR_NAMES.get(err, f"Code {err}"),
         "override": None if ovr is None else OVERRIDE_NAMES.get(ovr, f"Code {ovr}"),
         "schedule_checksum": _int(values.get(501, {}).get(0)),
+        "clock_epoch": _int(values.get(201, {}).get(0)),
+        **{f"scene_{k}": v for k, v in parse_scene(values).items()},
     }
 
 
@@ -120,3 +123,13 @@ def parse_scene(values: dict[int, dict[int, bytes]]) -> dict[str, int | bool | N
     timer = _int(values.get(ATTR_SCENE_TIMER, {}).get(0))
     running = bool(scene_id and timer and timeout is not None and 0 < timer <= timeout)
     return {"scene_id": scene_id, "timeout": timeout, "remaining": timer if running else 0, "running": running}
+
+
+SCENE_NAMES = {0: "Keine", 1: "Futtermodus"}
+
+
+def scene_label(scene_id: int | None, running: bool) -> str | None:
+    """Anzeigetext der Szene: 'Keine', wenn keine laeuft."""
+    if scene_id is None:
+        return None
+    return SCENE_NAMES.get(scene_id, f"Szene {scene_id}") if running and scene_id else SCENE_NAMES[0]

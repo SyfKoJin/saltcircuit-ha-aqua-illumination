@@ -44,11 +44,33 @@
       },
       "schedule": {
         "name": "Zeitplan (aktueller Block)"
+      },
+      "scene": {
+        "name": "Szene"
+      },
+      "scene_remaining": {
+        "name": "Szene Restzeit"
+      },
+      "clock_offset": {
+        "name": "Uhr der Pumpe (Abweichung)"
       }
     },
     "switch": {
       "keep_connected": {
         "name": "Verbindung halten"
+      }
+    },
+    "button": {
+      "feed_start": {
+        "name": "Futtermodus starten"
+      },
+      "resume": {
+        "name": "Zeitplan fortsetzen"
+      }
+    },
+    "number": {
+      "feed_duration": {
+        "name": "Futtermodus-Dauer"
       }
     }
   },

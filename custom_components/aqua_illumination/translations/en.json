@@ -44,11 +44,33 @@
       },
       "schedule": {
         "name": "Schedule (current block)"
+      },
+      "scene": {
+        "name": "Scene"
+      },
+      "scene_remaining": {
+        "name": "Scene remaining time"
+      },
+      "clock_offset": {
+        "name": "Pump clock (offset)"
       }
     },
     "switch": {
       "keep_connected": {
         "name": "Keep connected"
+      }
+    },
+    "button": {
+      "feed_start": {
+        "name": "Start feed mode"
+      },
+      "resume": {
+        "name": "Resume schedule"
+      }
+    },
+    "number": {
+      "feed_duration": {
+        "name": "Feed mode duration"
       }
     }
   },

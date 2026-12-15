@@ -23,7 +23,7 @@ from .const import (CONF_ADDRESS, DOMAIN, SERVICE_DUMP, SERVICE_FEED_START, SERV
 from .coordinator import MobiusCoordinator
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SENSOR, Platform.SWITCH]
 SCHEMA = vol.Schema({vol.Optional("address"): str})
 SET_SCHEDULE_SCHEMA = vol.Schema({vol.Optional("address"): str, vol.Required("points"): [dict]})
 RESTORE_SCHEMA = vol.Schema({vol.Optional("address"): str, vol.Optional("file"): str})

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+- Neu: Tasten "Futtermodus starten" und "Zeitplan fortsetzen", Zahl "Futtermodus-Dauer" (10-3600 s, wird gemerkt).
+- Neu: Sensoren "Szene" und "Szene Restzeit"; Diagnose "Uhr der Pumpe (Abweichung)" in Sekunden (Pumpenzeit minus HA-Zeit). Zeitplaene richten sich nach der Pumpenuhr.
+
 ## 0.4.0 – 2026-12-15
 - Zeitplan (Schedule1, Attribut 500): neuer Sensor „Zeitplan (aktueller Block)“ (Diagnose; Attribut `bloecke` listet alle Blöcke); wird nur neu gelesen, wenn sich die Prüfsumme (501) ändert
 - Dienste `aqua_illumination.read_schedule`, `set_schedule` und `restore_schedule`

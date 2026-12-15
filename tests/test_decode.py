@@ -14,6 +14,10 @@ REAL = {
     101: {4: bytes.fromhex("01000000"), 11: bytes.fromhex("bf0a0000")},
     107: {0: bytes.fromhex("0000")},
     501: {0: bytes.fromhex("9be2")},
+    201: {0: bytes.fromhex("7a5f216b")},
+    401: {0: bytes(4)},
+    402: {0: bytes.fromhex("100e")},
+    403: {0: bytes(2)},
     700: {0: bytes.fromhex("2c01")},
     705: {0: b"\x00"},
     707: {0: bytes.fromhex("0605")},
@@ -61,6 +65,7 @@ def test_identity_and_status_with_fake_orbit():
     assert st["power"] == 1 and st["flow"] == round(2751 * 3.785411784) == 10414
     assert st["error"] == "NoError" and st["override"] == "None"
     assert st["schedule_checksum"] == 0xE29B
+    assert st["clock_epoch"] == 1797349242 and st["scene_running"] is False and st["scene_remaining"] == 0
 
 
 def test_flow_hidden_without_flow_range():
@@ -111,3 +116,9 @@ def test_feed_mode_payload_and_scene():
     assert d.parse_scene(running) == {"scene_id": 1, "timeout": 30, "remaining": 28, "running": True}
     ended = {401: {0: bytes.fromhex("01001e00")}, 402: {0: bytes.fromhex("1e00")}, 403: {0: bytes.fromhex("f0ff")}}
     assert d.parse_scene(ended)["running"] is False
+
+
+def test_scene_label():
+    assert decode.scene_label(0, False) == "Keine" and decode.scene_label(1, False) == "Keine"
+    assert decode.scene_label(1, True) == "Futtermodus" and decode.scene_label(7, True) == "Szene 7"
+    assert decode.scene_label(None, False) is None

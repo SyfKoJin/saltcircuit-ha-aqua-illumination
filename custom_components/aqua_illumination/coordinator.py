@@ -38,6 +38,7 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._session: Session | None = None
         self._lock = asyncio.Lock()
         self.schedule: list[dict[str, Any]] | None = None
+        self.feed_duration: int = decode.FEED_DEFAULT_SECONDS  # Wert der Zahl-Entitaet 'Futtermodus-Dauer'
         self._schedule_checksum: int | None = None
 
     # --- Schalter "Verbindung halten" ---------------------------------------
