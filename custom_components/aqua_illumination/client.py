@@ -59,9 +59,9 @@ async def read_attributes(session: Session, attrs: list[tuple[int, int, int]]) -
     return p.parse_get_confirm(frame.data)
 
 
-async def write_attribute(session: Session, attr: int, value: bytes, index: int = 0) -> None:
+async def write_attribute(session: Session, attr: int, value: bytes, index: int = 0, group: int = 0) -> None:
     """Set eines Attributs; wirft ConnectionError bei Fehlerstatus. Nur fuer ausdruecklich freigegebene Befehle nutzen."""
-    frame = await session.request(lambda m: p.set_request(m, attr, value, index))
+    frame = await session.request(lambda m: p.set_request(m, attr, value, index, group))
     status = p.status_of(frame)
     if status != 0:
         raise ConnectionError(f"Set {attr} fehlgeschlagen: {p.STATUS_NAMES.get(status, status)}")

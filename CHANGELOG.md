@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.1
+- Neu: Dienst `aqua_illumination.set_time` stellt die Pumpenuhr auf die HA-Zeit (Epoch, Gruppe 1; Zeitzone bleibt). Rueckgabe: Abweichung vorher/nachher.
+
 ## 0.5.0
 - Neu: Tasten "Futtermodus starten" und "Zeitplan fortsetzen", Zahl "Futtermodus-Dauer" (10-3600 s, wird gemerkt).
 - Neu: Sensoren "Szene" und "Szene Restzeit"; Diagnose "Uhr der Pumpe (Abweichung)" in Sekunden (Pumpenzeit minus HA-Zeit). Zeitplaene richten sich nach der Pumpenuhr.

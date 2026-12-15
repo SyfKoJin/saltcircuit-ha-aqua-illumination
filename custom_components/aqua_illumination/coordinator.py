@@ -158,6 +158,25 @@ class MobiusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         finally:
             await self.async_request_refresh()
 
+    async def async_set_time(self) -> dict[str, Any]:
+        """Uhr der Pumpe auf die aktuelle Zeit stellen (Epoch 201, Gruppe 1). Die Zeitzone bleibt unveraendert."""
+        async with self._lock:
+            session = await self._ensure_connected()
+            try:
+                before = (await read_attributes(session, [(201, 0, 1)])).get(201, {}).get(0)
+                await write_attribute(session, 201, int(time.time()).to_bytes(4, "little"), group=1)
+                await asyncio.sleep(1)
+                after = (await read_attributes(session, [(201, 0, 1), (207, 0, 1)]))
+                now = int(time.time())
+                ep = int.from_bytes(after[201][0], "little")
+                loc = int.from_bytes(after.get(207, {}).get(0, b"\0"), "little")
+                return {"offset_before_s": (int.from_bytes(before, "little") - now) if before else None,
+                        "offset_after_s": ep - now, "pump_local_time": time.strftime("%H:%M:%S", time.gmtime(loc))}
+            finally:
+                if not self.keep_connected:
+                    await self._disconnect()
+                await self.async_request_refresh()
+
     # --- Zeitplan lesen / schreiben / wiederherstellen -----------------------------------
     def _backup_path(self) -> Path:
         return Path(self.hass.config.path(f"aqua_illumination_schedule_backup_{self.serial}_{int(time.time())}.json"))

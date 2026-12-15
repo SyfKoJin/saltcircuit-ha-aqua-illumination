@@ -28,6 +28,13 @@ resume_schedule:
       example: "AA:BB:CC:DD:EE:FF"
       selector:
         text:
+set_time:
+  fields:
+    address:
+      required: false
+      example: "AA:BB:CC:DD:EE:FF"
+      selector:
+        text:
 read_schedule:
   fields:
     address:

@@ -19,7 +19,7 @@ from .client import Session, dump_attributes
 from . import decode
 from . import schedule as sch
 from .const import (CONF_ADDRESS, DOMAIN, SERVICE_DUMP, SERVICE_FEED_START, SERVICE_READ_SCHEDULE, SERVICE_RESTORE_SCHEDULE,
-                    SERVICE_RESUME, SERVICE_SET_SCHEDULE)
+                    SERVICE_RESUME, SERVICE_SET_SCHEDULE, SERVICE_SET_TIME)
 from .coordinator import MobiusCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -128,6 +128,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                                  schema=SET_SCHEDULE_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, SERVICE_RESTORE_SCHEDULE, _wrap("Zeitplan nicht wiederhergestellt", _restore_sched),
                                  schema=RESTORE_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
+    async def _set_time(c: MobiusCoordinator, _call: ServiceCall) -> dict:
+        return await c.async_set_time()
+
+    hass.services.async_register(DOMAIN, SERVICE_SET_TIME, _wrap("Uhr nicht gestellt", _set_time), schema=SCHEMA,
+                                 supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, SERVICE_FEED_START, _handle_feed, schema=FEED_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, SERVICE_RESUME, _handle_resume, schema=SCHEMA,

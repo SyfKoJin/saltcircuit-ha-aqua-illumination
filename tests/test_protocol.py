@@ -57,3 +57,9 @@ def test_parse_list_confirm():
 def test_set_request_matches_doc_example():
     # Beispiel der Protokollbeschreibung: CurrentScene (401) = Szene 1 (Feed Mode), Dauer 0, MsgID 1
     assert p.set_request(1, 401, bytes.fromhex("01000000")) == bytes.fromhex("02DE180100000009009101000104010000" "00A7A8")
+
+
+def test_set_request_group():
+    f0 = p.set_request(1, 201, b"\x01\x02\x03\x04")
+    f1 = p.set_request(1, 201, b"\x01\x02\x03\x04", group=1)
+    assert f0[5:7] == b"\x00\x00" and f1[5:7] == b"\x04\x00"

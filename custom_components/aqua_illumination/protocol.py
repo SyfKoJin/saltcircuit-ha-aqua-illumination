@@ -97,10 +97,11 @@ def get_request(message_id: int, attrs: list[tuple[int, int, int]]) -> bytes:
     return build_frame(GROUP_REQUEST, OP_GET, message_id, data)
 
 
-def set_request(message_id: int, attr: int, value: bytes, index: int = 0) -> bytes:
-    """Set (0x18) fuer ein Element: attrId + index + count(1) + length + Wert. Nur an dieses Geraet (Gruppe 0)."""
+def set_request(message_id: int, attr: int, value: bytes, index: int = 0, group: int = 0) -> bytes:
+    """Set (0x18) fuer ein Element: attrId + index + count(1) + length + Wert.
+    Standard Gruppe 0 = nur dieses Geraet; die Uhr (Epoch) verlangt laut Doku Gruppe 1."""
     data = attr.to_bytes(2, "little") + bytes([index, 1, len(value)]) + value
-    return build_frame(GROUP_REQUEST, OP_SET, message_id, data)
+    return build_frame(GROUP_REQUEST, OP_SET, message_id, data, reserved=bytes([(group & 0x3F) << 2, 0]))
 
 
 def set_multi_request(message_id: int, attr: int, values: list[bytes], index: int = 0) -> bytes:
