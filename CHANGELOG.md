@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.3
+- Neu: Diagnose-Sensor "Modell" (z. B. Orbit 4) mit Attributen Modell-ID, Seriennummer und Bootloader.
+
 ## 0.6.2
 - Fix: Signal- und Adapter-Sensor bleiben auch bei ausgeschaltetem "Verbindung halten" verfügbar und zeigen dann, welche Adapter/Proxys die Pumpe sehen.
 

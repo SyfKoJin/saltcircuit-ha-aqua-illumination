@@ -73,6 +73,11 @@ SENSORS: tuple[AISensorDescription, ...] = (
                         icon="mdi:alert-circle-outline", value_fn=lambda c: c.data.get("error")),
     AISensorDescription(key="override", translation_key="override", entity_category=EntityCategory.DIAGNOSTIC,
                         icon="mdi:hand-back-right", value_fn=lambda c: c.data.get("override")),
+    AISensorDescription(key="model", translation_key="model", entity_category=EntityCategory.DIAGNOSTIC,
+                        icon="mdi:fan-chevron-up", value_fn=lambda c: (c.identity or {}).get("model_name"),
+                        attrs_fn=lambda c: {"modell_id": (c.identity or {}).get("model"),
+                                            "seriennummer": c.serial,
+                                            "bootloader": (c.identity or {}).get("bootloader")}),
     AISensorDescription(key="firmware", translation_key="firmware", entity_category=EntityCategory.DIAGNOSTIC,
                         icon="mdi:chip", value_fn=lambda c: (c.identity or {}).get("firmware")),
     AISensorDescription(key="scanner", translation_key="scanner", entity_category=EntityCategory.DIAGNOSTIC,
@@ -111,7 +116,7 @@ class AISensor(AquaIlluminationEntity, SensorEntity):
     @property
     def available(self) -> bool:
         # Firmware ist nach dem ersten Kontakt bekannt, auch wenn die Verbindung pausiert
-        if self.entity_description.key == "firmware":
+        if self.entity_description.key in ("firmware", "model"):
             return self.coordinator.identity is not None
         # Signal und Adapter sind auch ohne Verbindung sichtbar (Pumpe sendet dann wieder Advertising)
         if self.entity_description.key in ("rssi", "scanner"):
